@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #070B11;
+    color: #E2E8F0;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3, .font-display {
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #070B11;
+}
+::-webkit-scrollbar-thumb {
+  background: #233044;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #F5C518;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #2B3A52;
+  border-radius: 4px;
+}
+
+/* Rank row highlights */
+.rank-effect-1 {
+  background: linear-gradient(90deg, rgba(245, 197, 24, 0.14) 0%, rgba(245, 197, 24, 0.02) 100%);
+  border: 1px solid rgba(245, 197, 24, 0.3);
+}
+.rank-effect-2 {
+  background: linear-gradient(90deg, rgba(203, 213, 225, 0.12) 0%, rgba(203, 213, 225, 0.02) 100%);
+  border: 1px solid rgba(203, 213, 225, 0.22);
+}
+.rank-effect-3 {
+  background: linear-gradient(90deg, rgba(234, 88, 12, 0.14) 0%, rgba(234, 88, 12, 0.02) 100%);
+  border: 1px solid rgba(234, 88, 12, 0.25);
+}
+.rank-effect-10 {
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.01) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+/* Story progress keyframe */
+@keyframes storyProgress {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+/* Quill Editor Dark Theme */
+.quill {
+  background-color: #0B111A;
+  border-radius: 0.75rem;
+  display: flex;
+  flex-direction: column;
+}
+.ql-toolbar.ql-snow {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #111824;
+  border-top-left-radius: 0.75rem;
+  border-top-right-radius: 0.75rem;
+  flex-wrap: wrap;
+}
+.ql-container.ql-snow {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #0B111A;
+  color: #E2E8F0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  border-bottom-left-radius: 0.75rem;
+  border-bottom-right-radius: 0.75rem;
+  height: 300px;
+  max-width: 100%;
+}
+.ql-editor {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.ql-editor.ql-blank::before {
+  color: #64748B;
+  font-style: italic;
+}
+.ql-snow .ql-stroke {
+  stroke: #94A3B8 !important;
+}
+.ql-snow .ql-fill {
+  fill: #94A3B8 !important;
+}
+.ql-snow .ql-picker {
+  color: #94A3B8 !important;
+}
+.ql-snow .ql-picker-options {
+  background-color: #161F2E !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  z-index: 50;
+}
+.ql-snow .ql-picker:hover .ql-picker-label,
+.ql-snow .ql-picker:hover .ql-stroke {
+  color: #F5C518 !important;
+  stroke: #F5C518 !important;
+}
+
+/* Rich article typography */
+.article-content h1,
+.article-content h2,
+.article-content h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  color: #FFFFFF;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.article-content h1 { font-size: 2rem; }
+.article-content h2 { font-size: 1.5rem; }
+.article-content p {
+  margin-bottom: 1rem;
+  color: #CBD5E1;
+  line-height: 1.75;
+}
+.article-content a {
+  color: #F5C518;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.article-content ul,
+.article-content ol {
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+  color: #CBD5E1;
+}
+.article-content ul { list-style-type: disc; }
+.article-content ol { list-style-type: decimal; }
+.article-content blockquote {
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.5rem;
+  color: #94A3B8;
+  font-style: italic;
+}
+.article-content img {
+  max-width: 100%;
+  border-radius: 0.75rem;
+  margin: 1.25rem 0;
+}

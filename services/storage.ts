@@ -1,79 +1,80 @@
+import { AppData, UserRole, ConfTier } from '../types';
 
-import { AppData, User, UserRole, ConfTier } from '../types';
+import defaultNewsCoverImg from '../src/assets/images/news_default_cover_1797375940891.jpg';
 
 const STORAGE_KEY = 'strongs_brazil_db_v2';
 
-// Helper to create empty weeks structure
-const createEmptyWeeks = () => {
-    return Array(4).fill(null).map(() => ({
-        games: Array(4).fill(null).map(() => ({
-            result: 'NONE',
-            attendance: 'NONE'
-        }))
-    }));
-};
+export const DEFAULT_NEWS_COVER = defaultNewsCoverImg;
 
 const DEFAULT_DATA: AppData = {
   currentUser: null,
   users: [
     {
-      id: 'u1',
+      id: 'owner_default',
       username: 'DiSouza',
-      password: 'eusou123',
+      email: 'warlock6918@gmail.com',
+      emailVerified: true,
+      authProvider: 'google',
       name: 'DiSouza',
       role: UserRole.OWNER,
-    }
+    },
   ],
   confederations: [
-    { 
-      id: 'c1', 
-      name: 'Strongs Alpha', 
+    {
+      id: 'c1',
+      name: 'Strongs Alpha',
       tier: ConfTier.SUPREME,
-      imageUrl: 'https://cdn-icons-png.flaticon.com/512/9309/9309390.png',
-      active: true
+      imageUrl: 'https://i.imgur.com/w4Yb9ZC.png',
+      active: true,
     },
-    { 
-      id: 'c2', 
-      name: 'Strongs Beta', 
+    {
+      id: 'c2',
+      name: 'Strongs Beta',
       tier: ConfTier.DIAMOND,
       imageUrl: '',
-      active: true
-    }
+      active: true,
+    },
   ],
-  members: [], // Start empty to avoid conflict, user can add via Admin Panel
+  members: [],
   news: [
     {
       id: 'n1',
       title: 'Bem-vindo à Strongs Brazil',
       subject: 'Inauguração',
-      coverImage: 'https://picsum.photos/seed/soccer/800/400',
+      coverImage: DEFAULT_NEWS_COVER,
       content: '<p>Sejam bem-vindos à maior comunidade de Top Eleven do Brasil. Junte-se a uma de nossas confederações!</p>',
-      date: new Date().toISOString()
-    }
+      date: new Date().toISOString(),
+    },
   ],
   top100History: [],
   joinApplications: [],
   archivedSeasons: [],
-  settings: { activeWeek: 0 } // Default setting
+  savedTrainings: [],
+  espionagem: [],
+  copaStrongs: [],
+  settings: { activeWeek: 0 },
 };
 
 export const loadData = (): AppData => {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored) {
     try {
-        const parsedData = JSON.parse(stored);
-        // Ensure structure integrity on load
-        if (!parsedData.members) parsedData.members = [];
-        if (!parsedData.confederations) parsedData.confederations = [];
-        if (!parsedData.settings) parsedData.settings = { activeWeek: 0 }; // Ensure settings exist
-        return parsedData;
-    } catch (e) {
-        console.error("Error loading local data, resetting to default.");
+      const parsedData = JSON.parse(stored);
+      if (!parsedData.members) parsedData.members = [];
+      if (!parsedData.confederations) parsedData.confederations = [];
+      if (!parsedData.settings) parsedData.settings = { activeWeek: 0 };
+      return parsedData;
+    } catch {
+      console.error('Error loading local cache, using default structure.');
     }
   }
   return DEFAULT_DATA;
 };
 
 export const saveData = (data: AppData) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage quota errors
+  }
 };

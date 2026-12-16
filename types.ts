@@ -1,31 +1,50 @@
-
 export enum UserRole {
-  USER = 'USER', // Registered but no access
-  MEMBER = 'MEMBER', // Can read news
-  MANAGER = 'MANAGER', // "Gestor" - Can edit specific member scores
-  MOD = 'MOD', // Can manage confs/members
-  ADMIN = 'ADMIN', // Full access
-  OWNER = 'OWNER' // "Dono" - Highlighted
+  USER = 'USER',
+  MEMBER = 'MEMBER',
+  MANAGER = 'MANAGER',
+  MOD = 'MOD',
+  ADMIN = 'ADMIN',
+  OWNER = 'OWNER',
 }
 
 export enum ConfTier {
   SUPREME = 'SUPREMA', // x1.5
   DIAMOND = 'DIAMANTE', // x1.2
   PLATINUM = 'PLATINA', // x1
-  GOLD = 'OURO' // x1
+  GOLD = 'OURO', // x1
 }
+
+export type Position =
+  | 'NONE'
+  | 'GK'
+  | 'DL/DR'
+  | 'DC'
+  | 'DMC'
+  | 'ML/MR'
+  | 'MC'
+  | 'AML/AMR'
+  | 'AMC'
+  | 'ST';
+
+export type AuthProviderType = 'google' | 'password' | 'legacy';
 
 export interface User {
   id: string;
+  firebaseUid?: string;
   username: string;
-  password?: string; // stored simply for demo
+  email?: string;
+  emailVerified?: boolean;
+  authProvider?: AuthProviderType;
+  photoURL?: string;
+  password?: string; // Legacy only — stripped upon migration, never set for new accounts
   name: string;
   role: UserRole;
-  linkedMemberId?: string; // If linked to a game member
-  allowedConfIds?: string[]; // IDs das confederações que o Gestor pode editar
+  linkedMemberId?: string;
+  allowedConfIds?: string[];
+  createdAt?: string;
+  lastLoginAt?: string;
 }
 
-// --- NEW SETTINGS INTERFACE ---
 export interface GlobalSettings {
   activeWeek: number; // 0, 1, 2, or 3
   copaStrongsCurrentChampionId?: string;
@@ -57,8 +76,8 @@ export interface Confederation {
   id: string;
   name: string;
   tier: ConfTier;
-  imageUrl?: string; // URL for the confederation logo
-  active: boolean; // Determines visibility and editability
+  imageUrl?: string;
+  active: boolean;
 }
 
 export interface NewsPost {
@@ -67,9 +86,9 @@ export interface NewsPost {
   title: string;
   subject: string;
   coverImage: string;
-  content: string; // HTML allowed
+  content: string; // Sanitized with DOMPurify before render
   date: string;
-  isPrivate?: boolean; // Controls visibility (True = Members Only, False/Undefined = Public)
+  isPrivate?: boolean;
 }
 
 export interface Top100Entry {
@@ -95,7 +114,14 @@ export interface JoinApplication {
   date: string;
 }
 
-export type PlayerTier = 'NONE' | 'RARO' | 'ELITE' | 'CRAQUE' | 'MESTRE' | 'EPICO' | 'LENDARIO';
+export type PlayerTier =
+  | 'NONE'
+  | 'RARO'
+  | 'ELITE'
+  | 'CRAQUE'
+  | 'MESTRE'
+  | 'EPICO'
+  | 'LENDARIO';
 
 export const TIER_ICONS: Record<PlayerTier, string> = {
   NONE: '',
@@ -104,7 +130,7 @@ export const TIER_ICONS: Record<PlayerTier, string> = {
   CRAQUE: 'https://i.imgur.com/1XpwC4v.png',
   MESTRE: 'https://i.imgur.com/Jfk4J6O.png',
   EPICO: 'https://i.imgur.com/ejZXR29.png',
-  LENDARIO: 'https://i.imgur.com/ZmZS0V5.png'
+  LENDARIO: 'https://i.imgur.com/ZmZS0V5.png',
 };
 
 export const TIER_LABELS: Record<PlayerTier, string> = {
@@ -114,7 +140,7 @@ export const TIER_LABELS: Record<PlayerTier, string> = {
   CRAQUE: 'Craque',
   MESTRE: 'Mestre',
   EPICO: 'Épico',
-  LENDARIO: 'Lendário'
+  LENDARIO: 'Lendário',
 };
 
 export interface SavedTraining {
@@ -124,7 +150,7 @@ export interface SavedTraining {
   positions: string[];
   tier?: PlayerTier;
   baseAttributes: Record<string, number>;
-  drillSteps: { drillName: string, count: number }[];
+  drillSteps: { drillName: string; count: number }[];
   createdAt: number;
 }
 
@@ -143,10 +169,8 @@ export interface EspionagemEntry {
   wins: number;
   draws: number;
   losses: number;
-  team1: string; // Legacy
-  points: number; // Historical points
-  
-  // Current Season Stats
+  team1: string;
+  points: number;
   currentWins?: number;
   currentDraws?: number;
   currentLosses?: number;
@@ -167,18 +191,103 @@ export interface CopaStrongsParticipant {
   results: CopaStrongsResult[];
 }
 
+// --- ADVANCED ANALYTICS & SECURITY AUDIT TYPES ---
+
+export type AnalyticsEventType =
+  | 'PAGE_VIEW'
+  | 'NEWS_READ'
+  | 'RANKING_TAB'
+  | 'SIMULATOR_ACTION'
+  | 'RECRUITMENT_SUBMIT'
+  | 'AUTH_EVENT'
+  | 'MALETAS_VIEW'
+  | 'ADMIN_ACTION'
+  | 'EXTERNAL_LINK';
+
+export type DeviceCategory = 'Desktop' | 'Mobile' | 'Tablet';
+
+export interface AnalyticsEvent {
+  id: string;
+  timestamp: number;
+  dateKey: string; // YYYY-MM-DD
+  actorId: string;
+  userId?: string;
+  actorName: string;
+  actorEmail?: string;
+  isGuest: boolean;
+  type: AnalyticsEventType;
+  page: string;
+  label: string;
+  metadata?: Record<string, string | number | boolean>;
+  device: DeviceCategory;
+  sessionId: string;
+}
+
+export interface DailyMetric {
+  dateKey: string;
+  pageViews: number;
+  uniqueVisitors: number;
+  actions: number;
+  byPage?: Record<string, number>;
+  byDevice?: Record<string, number>;
+  byHour?: Record<string, number>;
+}
+
+export interface UserActivitySummary {
+  actorId: string;
+  userId?: string;
+  actorName: string;
+  actorEmail?: string;
+  isGuest: boolean;
+  device: DeviceCategory;
+  firstSeen: number;
+  lastSeen: number;
+  totalSessions: number;
+  totalPageViews: number;
+  totalActions: number;
+  lastPage: string;
+  pageCounts?: Record<string, number>;
+  recentActions?: {
+    timestamp: number;
+    type: AnalyticsEventType;
+    page: string;
+    label: string;
+  }[];
+}
+
+export type SecurityEventSeverity = 'INFO' | 'WARN' | 'HIGH';
+
+export interface SecurityAuditEvent {
+  id: string;
+  timestamp: number;
+  action: string;
+  severity: SecurityEventSeverity;
+  actorEmail?: string;
+  actorName?: string;
+  actorId?: string;
+  details: string;
+}
+
+export interface AnalyticsStore {
+  daily?: Record<string, DailyMetric>;
+  events?: Record<string, AnalyticsEvent> | AnalyticsEvent[];
+  profiles?: Record<string, UserActivitySummary>;
+}
+
 export interface AppData {
   users: User[];
   confederations: Confederation[];
-  members: Member[]; // UI uses Array
-  membersConf?: Record<string, Member>; // Persistence uses Object Map
+  members: Member[];
+  membersConf?: Record<string, Member>;
   news: NewsPost[];
   top100History: Top100Entry[];
   joinApplications: JoinApplication[];
   archivedSeasons: ArchivedSeason[];
-  settings: GlobalSettings; // New Field
+  settings: GlobalSettings;
   savedTrainings?: SavedTraining[];
   espionagem?: EspionagemEntry[];
   copaStrongs?: CopaStrongsParticipant[];
+  analytics?: AnalyticsStore;
+  securityLogs?: SecurityAuditEvent[];
   currentUser: User | null;
 }

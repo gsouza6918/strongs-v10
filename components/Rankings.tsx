@@ -1,38 +1,96 @@
 import React, { useState, useMemo } from 'react';
-import { AppData, ConfTier } from '../types';
-import { calculateMemberPoints, calculateTop100Points } from '../utils';
-import { Trophy, Medal, Star, Crown, History, Sparkles } from 'lucide-react';
-
-import { User, UserRole } from '../types';
+import { AppData, User } from '../types';
+import { calculateTop100Points } from '../utils';
+import { Trophy, Medal, Star, Crown } from 'lucide-react';
+import { sanitizeUrl } from '../utils/security';
 
 interface RankingsProps {
   data: AppData;
   currentUser?: User | null;
+  onTabChange?: (tabLabel: string) => void;
 }
 
 type RankingType = 'TOP100' | 'COPA_STRONGS';
 
-export const Rankings: React.FC<RankingsProps> = ({ data, currentUser }) => {
+const GoldTrophyIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+    <path
+      d="M7 4h10v4a5 5 0 01-10 0V4z"
+      fill="#FACC15"
+      stroke="#CA8A04"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7 6H4.5a1.5 1.5 0 000 3H7M17 6h2.5a1.5 1.5 0 010 3H17"
+      stroke="#FACC15"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+    <path d="M12 13v4M9 20h6M10 17h4" stroke="#EAB308" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+const SilverTrophyIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+    <path
+      d="M7 4h10v4a5 5 0 01-10 0V4z"
+      fill="#CBD5E1"
+      stroke="#64748B"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7 6H4.5a1.5 1.5 0 000 3H7M17 6h2.5a1.5 1.5 0 010 3H17"
+      stroke="#CBD5E1"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+    <path d="M12 13v4M9 20h6M10 17h4" stroke="#94A3B8" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+const BronzeMedalIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+    <path d="M8 3l2.5 6h3L16 3" stroke="#EA580C" strokeWidth="1.6" strokeLinejoin="round" />
+    <circle cx="12" cy="14.5" r="5.5" fill="#EA580C" stroke="#9A3412" strokeWidth="1.5" />
+    <path d="M12 12l.8 1.6 1.7.3-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.3L12 12z" fill="#FFEDD5" />
+  </svg>
+);
+
+export const Rankings: React.FC<RankingsProps> = ({ data, onTabChange }) => {
   const [activeTab, setActiveTab] = useState<RankingType>('TOP100');
 
-  // --- TOP 100 HISTORY CALC (Always uses live history data) ---
-  const top100Ranking = useMemo(() => {
-    const confPoints: Record<string, { points: number, entries: any[], confName: string, confImage?: string }> = {};
+  const handleTabSwitch = (tab: RankingType) => {
+    setActiveTab(tab);
+    onTabChange?.(tab === 'TOP100' ? 'Ranking Global' : 'Copa Strongs');
+  };
 
-    // Initialize with all confs to show 0 if needed (Using LIVE confs for names/images in Top 100)
-    data.confederations.forEach(c => {
-      confPoints[c.id] = { points: 0, entries: [], confName: c.name, confImage: c.imageUrl };
+  // --- TOP 100 HISTORY CALC ---
+  const top100Ranking = useMemo(() => {
+    const confPoints: Record<
+      string,
+      { points: number; entries: any[]; confName: string; confImage?: string }
+    > = {};
+
+    data.confederations.forEach((c) => {
+      confPoints[c.id] = {
+        points: 0,
+        entries: [],
+        confName: c.name,
+        confImage: c.imageUrl,
+      };
     });
 
-    data.top100History.forEach(entry => {
+    data.top100History.forEach((entry) => {
       const { points, bonus } = calculateTop100Points(entry.rank);
       const totalEntryPoints = points + bonus;
-      
+
       if (confPoints[entry.confId]) {
         confPoints[entry.confId].points += totalEntryPoints;
         confPoints[entry.confId].entries.push({
           ...entry,
-          earnedPoints: totalEntryPoints
+          earnedPoints: totalEntryPoints,
         });
       }
     });
@@ -40,293 +98,400 @@ export const Rankings: React.FC<RankingsProps> = ({ data, currentUser }) => {
     return Object.values(confPoints).sort((a, b) => b.points - a.points);
   }, [data.confederations, data.top100History]);
 
-
   // --- COPA STRONGS RANKING CALC ---
   const copaStrongsRanking = useMemo(() => {
     if (!data.copaStrongs) return [];
-    
-    return data.copaStrongs.map(participant => {
-      let points = 0;
-      let campeao = 0;
-      let vice = 0;
-      let terceiro = 0;
-      
-      (participant.results || []).forEach(result => {
-        if (result.position === 'Campeão') { points += 20; campeao++; }
-        else if (result.position === 'Vice-Campeão') { points += 10; vice++; }
-        else if (result.position === 'Terceiro Lugar') { points += 5; terceiro++; }
-      });
-      
-      return { ...participant, points, campeao, vice, terceiro };
-    }).sort((a, b) => b.points - a.points);
+
+    return data.copaStrongs
+      .map((participant) => {
+        let points = 0;
+        let campeao = 0;
+        let vice = 0;
+        let terceiro = 0;
+
+        (participant.results || []).forEach((result) => {
+          if (result.position === 'Campeão') {
+            points += 20;
+            campeao++;
+          } else if (result.position === 'Vice-Campeão') {
+            points += 10;
+            vice++;
+          } else if (result.position === 'Terceiro Lugar') {
+            points += 5;
+            terceiro++;
+          }
+        });
+
+        return { ...participant, points, campeao, vice, terceiro };
+      })
+      .sort((a, b) => b.points - a.points);
   }, [data.copaStrongs]);
 
-
-  // Helper for Top 3 styling
   const getRankStyle = (index: number) => {
-    if (index === 0) return {
-      wrapper: "bg-gradient-to-r from-yellow-900/50 to-black border-2 border-yellow-400 shadow-[0_0_20px_rgba(250,204,21,0.3)] scale-[1.01] md:scale-[1.02]",
-      badge: "bg-yellow-400 text-black",
-      icon: <Crown className="w-4 h-4 md:w-5 md:h-5 text-black" />,
-      text: "text-yellow-400"
-    };
-    if (index === 1) return {
-      wrapper: "bg-gradient-to-r from-slate-800 to-black border border-slate-300 shadow-[0_0_15px_rgba(203,213,225,0.2)]",
-      badge: "bg-slate-300 text-black",
-      icon: <Medal className="w-4 h-4 md:w-5 md:h-5 text-black" />,
-      text: "text-slate-300"
-    };
-    if (index === 2) return {
-      wrapper: "bg-gradient-to-r from-orange-900/40 to-black border border-orange-600 shadow-[0_0_15px_rgba(234,88,12,0.2)]",
-      badge: "bg-orange-600 text-white",
-      icon: <Medal className="w-4 h-4 md:w-5 md:h-5 text-white" />,
-      text: "text-orange-500"
-    };
+    if (index === 0) {
+      return {
+        wrapper:
+          'bg-gradient-to-r from-amber-500/15 via-strongs-surface to-strongs-surface border border-strongs-gold/60',
+        badge: 'bg-strongs-gold text-strongs-darker',
+        icon: <Crown className="w-4 h-4 md:w-5 md:h-5 text-strongs-darker" />,
+        text: 'text-strongs-gold',
+      };
+    }
+    if (index === 1) {
+      return {
+        wrapper:
+          'bg-gradient-to-r from-slate-400/10 via-strongs-surface to-strongs-surface border border-slate-400/40',
+        badge: 'bg-slate-300 text-strongs-darker',
+        icon: <Medal className="w-4 h-4 md:w-5 md:h-5 text-strongs-darker" />,
+        text: 'text-slate-200',
+      };
+    }
+    if (index === 2) {
+      return {
+        wrapper:
+          'bg-gradient-to-r from-orange-600/15 via-strongs-surface to-strongs-surface border border-orange-500/40',
+        badge: 'bg-orange-600 text-white',
+        icon: <Medal className="w-4 h-4 md:w-5 md:h-5 text-white" />,
+        text: 'text-orange-400',
+      };
+    }
     return {
-      wrapper: "bg-gray-900/50 border border-gray-700 hover:border-gray-600",
-      badge: "bg-gray-800 text-gray-400",
+      wrapper: 'bg-strongs-surface border border-white/[0.08] hover:border-white/20',
+      badge: 'bg-strongs-surface-alt text-slate-400 border border-white/10',
       icon: null,
-      text: "text-gray-400"
+      text: 'text-slate-300',
     };
   };
 
-  // Helper for Historical Log Entry styling
   const getEntryEffect = (rank: number) => {
-    if (rank === 1) return "rank-effect-1 text-yellow-200 animate-pulse-gold";
-    if (rank === 2) return "rank-effect-2 text-gray-200";
-    if (rank === 3) return "rank-effect-3 text-orange-200";
-    if (rank <= 10) return "rank-effect-10 text-blue-100";
-    return "border-b border-gray-800/50 text-gray-400";
+    if (rank === 1) return 'rank-effect-1 text-yellow-200 animate-pulse-gold';
+    if (rank === 2) return 'rank-effect-2 text-slate-200';
+    if (rank === 3) return 'rank-effect-3 text-orange-200';
+    if (rank <= 10) return 'rank-effect-10 text-blue-100';
+    return 'border-b border-white/[0.05] text-slate-400';
   };
-
 
   const RenderTop100Ranking = () => (
-    <div className="space-y-6 md:space-y-8">
-      {/* The Ranking */}
-      <div className="space-y-4">
-        {top100Ranking.map((item, index) => {
-          const style = getRankStyle(index);
-          return (
-            <div key={index} className={`rounded-lg p-4 shadow-lg transition-all ${style.wrapper}`}>
-              {/* Header */}
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 relative z-10 gap-2">
-                <div className="flex items-center space-x-3 md:space-x-4 w-full md:w-auto">
-                   <div className={`w-10 h-10 flex-shrink-0 flex items-center justify-center font-bold rounded-full ${style.badge}`}>
-                      {style.icon || (index + 1)}
-                   </div>
-                   {item.confImage && <img src={item.confImage} alt={item.confName} className="w-12 h-12 rounded-full object-contain bg-black/40 border border-gray-600" />}
-                   <h3 className={`text-xl md:text-2xl font-display font-bold truncate ${index === 0 ? 'text-white' : 'text-gray-200'}`}>
-                     {item.confName}
-                   </h3>
-                </div>
-                <div className="self-end md:self-auto text-right">
-                  <span className={`text-2xl md:text-3xl font-display font-bold ${style.text}`}>{item.points}</span>
-                  <span className="block text-[10px] md:text-xs text-gray-500">PONTOS HISTÓRICO</span>
-                </div>
-              </div>
-              
-              {/* The Log */}
-              <div className="bg-black/30 rounded p-2 text-sm border-t border-white/5">
-                <h4 className="text-gray-400 uppercase text-[10px] md:text-xs font-bold mb-2 pb-1">Histórico de Conquistas</h4>
-                <div className="max-h-40 overflow-y-auto space-y-1 pr-2 custom-scrollbar">
-                  {item.entries.sort((a, b) => {
-                      // Primary: Rank (Low number = Higher Rank) -> Ascending
-                      if (a.rank !== b.rank) return a.rank - b.rank;
-                      // Secondary: Season (High number = Recent) -> Descending
-                      return parseInt(b.season) - parseInt(a.season);
-                  }).map((entry: any, i: number) => {
-                    const rowEffect = getEntryEffect(entry.rank);
-                    return (
-                      <div key={i} className={`flex justify-between text-xs p-1.5 rounded transition-all hover:bg-white/5 ${rowEffect}`}>
-                        <span className="flex items-center gap-2">
-                          {entry.rank === 1 && <Trophy size={12} className="text-yellow-400" />}
-                          {entry.rank === 2 && <Medal size={12} className="text-gray-300" />}
-                          {entry.rank === 3 && <Medal size={12} className="text-orange-400" />}
-                          {entry.rank > 3 && entry.rank <= 10 && <Star size={12} className="text-blue-400" />}
-                          Temp {entry.season} • <span className={`font-bold ${entry.rank <= 3 ? 'text-white' : ''}`}>Top {entry.rank}</span>
-                        </span>
-                        <span className={`${entry.rank === 1 ? 'text-white font-bold' : 'text-strongs-gold'}`}>+{entry.earnedPoints} pts</span>
-                      </div>
-                    );
-                  })}
-                  {item.entries.length === 0 && <span className="text-gray-600 italic">Sem registros.</span>}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-
-  const RenderCopaStrongsRanking = () => {
-    const currentChampionId = data.settings?.copaStrongsCurrentChampionId;
-    const currentChampion = copaStrongsRanking.find(p => p.id === currentChampionId);
-
-    return (
-    <div className="space-y-4 md:space-y-8">
-      {/* Current Champion Highlight */}
-      {currentChampion && (
-        <div className="mb-8 md:mb-12">
-          <div className="text-center mb-6">
-            <h3 className="inline-block text-xl md:text-2xl font-display font-bold text-yellow-400 uppercase tracking-widest border-b-2 border-yellow-400/50 pb-1 flex items-center justify-center gap-3">
-              <Crown className="text-yellow-400" size={24} />
-              Atual Campeão
-              <Crown className="text-yellow-400" size={24} />
-            </h3>
-          </div>
-          <div className="bg-gradient-to-br from-yellow-500/20 via-yellow-600/10 to-transparent border border-yellow-500/30 p-6 md:p-8 rounded-2xl flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 relative overflow-hidden shadow-[0_0_40px_rgba(234,179,8,0.15)]">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-yellow-400/10 blur-3xl rounded-full pointer-events-none"></div>
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-yellow-600/10 blur-3xl rounded-full pointer-events-none"></div>
-            
-            <div className="relative z-10 flex flex-col items-center">
-              <div className="relative">
-                {currentChampion.avatarUrl ? (
-                  <img src={currentChampion.avatarUrl} alt={currentChampion.name} className="w-32 h-32 md:w-48 md:h-48 rounded-full object-cover border-4 border-yellow-400 shadow-[0_0_30px_rgba(234,179,8,0.3)]" />
-                ) : (
-                  <div className="w-32 h-32 md:w-48 md:h-48 rounded-full bg-gray-900 border-4 border-yellow-400 flex items-center justify-center text-yellow-500 shadow-[0_0_30px_rgba(234,179,8,0.3)]">
-                    <Star size={64} />
-                  </div>
-                )}
-                <div className="absolute -bottom-4 -right-4 w-12 h-12 md:w-16 md:h-16 flex items-center justify-center bg-yellow-400 rounded-full border-4 border-black text-black">
-                  <Trophy size={28} />
-                </div>
-              </div>
-            </div>
-
-            <div className="relative z-10 text-center md:text-left flex flex-col items-center md:items-start">
-              <h4 className="text-3xl md:text-5xl font-display font-bold text-white mb-2 leading-tight flex items-center gap-3">
-                {currentChampion.name}
-              </h4>
-              {currentChampion.confederationId && (
-                 <span className="bg-black/50 border border-gray-700 text-gray-300 px-3 py-1 rounded text-sm md:text-base font-bold mb-4 inline-block uppercase tracking-wider">
-                   {data.confederations.find(c => c.id === currentChampion.confederationId)?.name || 'Confederação Removida'}
-                 </span>
-              )}
-              <div className="flex gap-4 md:gap-6 bg-black/40 p-3 md:p-4 rounded-xl border border-yellow-500/20 backdrop-blur-sm mt-2 md:mt-4">
-                  <div className="flex flex-col items-center">
-                    <Trophy size={24} className="text-yellow-400 mb-1" fill="currentColor" />
-                    <span className="text-xl md:text-2xl font-bold text-white">{currentChampion.campeao}</span>
-                    <span className="text-[10px] md:text-xs text-yellow-400/80 uppercase font-bold tracking-wider">Ouros</span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <Trophy size={24} className="text-slate-300 mb-1" fill="currentColor" />
-                    <span className="text-xl md:text-2xl font-bold text-white">{currentChampion.vice}</span>
-                    <span className="text-[10px] md:text-xs text-slate-300/80 uppercase font-bold tracking-wider">Pratas</span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <Medal size={24} className="text-orange-600 mb-1" fill="currentColor" />
-                    <span className="text-xl md:text-2xl font-bold text-white">{currentChampion.terceiro}</span>
-                    <span className="text-[10px] md:text-xs text-orange-600/80 uppercase font-bold tracking-wider">Bronzes</span>
-                  </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Main Ranking List */}
-      <div className="text-center mb-6 mt-12">
-        <h3 className="inline-block text-xl md:text-2xl font-display font-bold text-white uppercase tracking-widest pb-1 flex items-center justify-center gap-3">
-          <Trophy className="text-strongs-gold" size={24} />
-          Maiores Campeões
-          <Trophy className="text-strongs-gold" size={24} />
-        </h3>
-      </div>
-      <div className="space-y-4">
-      {copaStrongsRanking.map((participant, index) => {
+    <div className="space-y-4">
+      {top100Ranking.map((item, index) => {
         const style = getRankStyle(index);
-        const confName = participant.confederationId ? data.confederations.find(c => c.id === participant.confederationId)?.name : null;
+        const safeLogo = sanitizeUrl(item.confImage);
 
         return (
-          <div key={participant.id} className={`p-4 md:p-6 rounded-lg flex flex-col md:flex-row items-center justify-between transition-all relative overflow-hidden gap-4 md:gap-6 ${style.wrapper}`}>
-            {index === 0 && <div className="absolute top-0 right-0 w-32 h-32 md:w-64 md:h-64 bg-yellow-500/10 blur-3xl rounded-full -mr-10 -mt-10 md:-mr-20 md:-mt-20 pointer-events-none"></div>}
-
-            <div className="flex flex-col md:flex-row items-center space-y-3 md:space-y-0 md:space-x-6 relative z-10 w-full md:w-auto flex-1 min-w-0">
-              <div className="relative">
-                {participant.avatarUrl ? (
-                  <img src={participant.avatarUrl} alt={participant.name} className="w-24 h-24 md:w-28 md:h-28 flex-shrink-0 object-cover rounded-full bg-black/50 border-[3px] border-gray-600 shadow-xl" />
-                ) : (
-                  <div className="w-24 h-24 md:w-28 md:h-28 flex-shrink-0 rounded-full bg-gray-800 flex items-center justify-center text-gray-500 border-[3px] border-gray-600 shadow-xl">
-                    <Star size={32} />
-                  </div>
-                )}
-                <div className={`absolute -bottom-2 -right-2 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center font-display text-lg md:text-2xl font-bold rounded-full shadow-lg border-2 border-gray-900 ${style.badge}`}>
-                  {style.icon || `#${index + 1}`}
+          <div
+            key={`${item.confName}-${index}`}
+            className={`rounded-xl p-4 sm:p-5 transition-colors ${style.wrapper}`}
+          >
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+              <div className="flex items-center gap-3.5 min-w-0 w-full sm:w-auto">
+                <div
+                  className={`w-10 h-10 shrink-0 flex items-center justify-center font-mono font-bold text-sm rounded-full ${style.badge}`}
+                >
+                  {style.icon || index + 1}
                 </div>
+                {safeLogo && (
+                  <img
+                    src={safeLogo}
+                    alt={item.confName}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="w-11 h-11 rounded-full object-contain bg-strongs-darker border border-white/15 shrink-0"
+                  />
+                )}
+                <h3 className="text-xl sm:text-2xl font-display font-bold text-white truncate">
+                  {item.confName}
+                </h3>
               </div>
 
-              <div className="flex-1 min-w-0 text-center md:text-left mt-3 md:mt-0">
-                <h3 className={`font-display font-bold truncate leading-tight ${index === 0 ? 'text-2xl md:text-3xl text-white' : 'text-xl md:text-2xl text-white'}`}>
-                  {participant.name}
-                </h3>
-                {confName && (
-                  <p className="text-gray-400 text-sm md:text-base font-bold uppercase tracking-wider mt-1 truncate">
-                    {confName}
-                  </p>
-                )}
+              <div className="self-end sm:self-auto text-right shrink-0">
+                <span
+                  className={`font-mono text-2xl sm:text-3xl font-bold tabular-nums leading-none ${style.text}`}
+                >
+                  {item.points}
+                </span>
+                <span className="block text-[11px] text-slate-500 mt-0.5">Pontos históricos</span>
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row items-center justify-between w-full md:w-auto relative z-10 gap-3 md:gap-8 bg-black/20 md:bg-transparent p-3 md:p-0 rounded-lg md:rounded-none">
-              <div className="flex gap-4 md:gap-6 bg-black/30 p-2 md:p-3 rounded-lg border border-white/5 shadow-inner">
-                <div className="flex flex-col items-center justify-center min-w-[3rem]" title="Campeão">
-                  <Trophy size={20} className="text-yellow-400 mb-1" fill="currentColor" />
-                  <span className="text-sm md:text-base font-bold text-gray-200">{participant.campeao}</span>
-                </div>
-                <div className="flex flex-col items-center justify-center min-w-[3rem]" title="Vice-Campeão">
-                  <Trophy size={20} className="text-slate-300 mb-1" fill="currentColor" />
-                  <span className="text-sm md:text-base font-bold text-gray-200">{participant.vice}</span>
-                </div>
-                <div className="flex flex-col items-center justify-center min-w-[3rem]" title="Terceiro Lugar">
-                  <Medal size={20} className="text-orange-600 mb-1" fill="currentColor" />
-                  <span className="text-sm md:text-base font-bold text-gray-200">{participant.terceiro}</span>
-                </div>
-              </div>
-
-              <div className="text-center md:text-right flex-shrink-0 flex flex-col md:block items-center md:items-end w-full md:w-auto mt-2 md:mt-0">
-                <span className={`block font-display font-bold leading-none ${style.text} ${index === 0 ? 'text-4xl md:text-5xl' : 'text-3xl md:text-4xl'}`}>
-                  {participant.points}
-                </span>
-                <span className="text-[10px] md:text-sm text-gray-500 uppercase font-bold tracking-wider mt-1 md:mt-0 md:ml-1">Pontos</span>
+            <div className="bg-strongs-darker/80 rounded-lg p-3 border border-white/[0.06]">
+              <h4 className="text-slate-400 text-[11px] font-semibold mb-2">
+                Histórico de Conquistas
+              </h4>
+              <div className="max-h-40 overflow-y-auto space-y-1 pr-1.5 custom-scrollbar">
+                {[...item.entries]
+                  .sort((a, b) => {
+                    if (a.rank !== b.rank) return a.rank - b.rank;
+                    return parseInt(b.season, 10) - parseInt(a.season, 10);
+                  })
+                  .map((entry: any, i: number) => (
+                    <div
+                      key={i}
+                      className={`flex justify-between items-center text-xs px-2 py-1.5 rounded ${getEntryEffect(
+                        entry.rank
+                      )}`}
+                    >
+                      <span className="flex items-center gap-2">
+                        {entry.rank === 1 && <Trophy size={12} className="text-yellow-400" />}
+                        {entry.rank === 2 && <Medal size={12} className="text-slate-300" />}
+                        {entry.rank === 3 && <Medal size={12} className="text-orange-400" />}
+                        {entry.rank > 3 && entry.rank <= 10 && (
+                          <Star size={12} className="text-blue-400" />
+                        )}
+                        <span>
+                          Temp {entry.season} ·{' '}
+                          <strong className={entry.rank <= 3 ? 'text-white' : ''}>
+                            Top {entry.rank}
+                          </strong>
+                        </span>
+                      </span>
+                      <span
+                        className={`font-mono tabular-nums ${
+                          entry.rank === 1 ? 'text-white font-bold' : 'text-strongs-gold'
+                        }`}
+                      >
+                        +{entry.earnedPoints} pts
+                      </span>
+                    </div>
+                  ))}
+                {item.entries.length === 0 && (
+                  <p className="text-xs text-slate-600 py-1">Sem registros no Top 100.</p>
+                )}
               </div>
             </div>
           </div>
         );
       })}
-      {copaStrongsRanking.length === 0 && <p className="text-center text-gray-500 py-8">Nenhum participante encontrado.</p>}
-      </div>
+      {top100Ranking.length === 0 && (
+        <p className="text-center text-slate-500 py-10 text-sm">
+          Nenhuma confederação cadastrada no ranking global.
+        </p>
+      )}
     </div>
   );
-};
+
+  const RenderCopaStrongsRanking = () => {
+    const currentChampionId = data.settings?.copaStrongsCurrentChampionId;
+    const currentChampion = copaStrongsRanking.find((p) => p.id === currentChampionId);
+    const champConfName = currentChampion?.confederationId
+      ? data.confederations.find((c) => c.id === currentChampion.confederationId)?.name
+      : null;
+
+    return (
+      <div className="space-y-8">
+        {/* ATUAL CAMPEÃO Highlight Area */}
+        {currentChampion && (
+          <section className="space-y-4">
+            <div className="flex items-center justify-center gap-2.5">
+              <Crown className="text-strongs-gold" size={22} />
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-strongs-gold uppercase tracking-wider">
+                ATUAL CAMPEÃO
+              </h3>
+              <Crown className="text-strongs-gold" size={22} />
+            </div>
+
+            <div className="bg-gradient-to-br from-amber-500/15 via-strongs-surface to-strongs-darker border border-strongs-gold/40 p-6 sm:p-8 rounded-2xl flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 relative overflow-hidden">
+              <div className="relative z-10 flex flex-col items-center">
+                <div className="relative">
+                  {sanitizeUrl(currentChampion.avatarUrl) ? (
+                    <img
+                      src={sanitizeUrl(currentChampion.avatarUrl)}
+                      alt={currentChampion.name}
+                      referrerPolicy="no-referrer"
+                      className="w-32 h-32 md:w-44 md:h-44 rounded-full object-cover border-4 border-strongs-gold"
+                    />
+                  ) : (
+                    <div className="w-32 h-32 md:w-44 md:h-44 rounded-full bg-strongs-darker border-4 border-strongs-gold flex items-center justify-center text-strongs-gold">
+                      <Star size={54} />
+                    </div>
+                  )}
+                  <div className="absolute -bottom-2 -right-2 w-12 h-12 md:w-14 md:h-14 flex items-center justify-center bg-strongs-gold rounded-full border-4 border-strongs-darker text-strongs-darker">
+                    <Trophy size={24} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative z-10 text-center md:text-left flex flex-col items-center md:items-start">
+                <h4 className="text-3xl sm:text-5xl font-display font-bold text-white leading-tight">
+                  {currentChampion.name}
+                </h4>
+                {champConfName && (
+                  <p className="text-slate-300 text-sm sm:text-base font-semibold uppercase tracking-wider mt-1">
+                    {champConfName}
+                  </p>
+                )}
+
+                <div className="flex items-center gap-6 bg-strongs-darker/80 px-5 py-3.5 rounded-xl border border-white/10 mt-5">
+                  <div className="flex flex-col items-center min-w-[3.5rem]">
+                    <GoldTrophyIcon className="w-7 h-7 mb-1" />
+                    <span className="font-mono text-xl font-bold text-white tabular-nums">
+                      {currentChampion.campeao}
+                    </span>
+                    <span className="text-[11px] text-amber-400 font-medium">Ouros</span>
+                  </div>
+                  <div className="flex flex-col items-center min-w-[3.5rem]">
+                    <SilverTrophyIcon className="w-7 h-7 mb-1" />
+                    <span className="font-mono text-xl font-bold text-white tabular-nums">
+                      {currentChampion.vice}
+                    </span>
+                    <span className="text-[11px] text-slate-300 font-medium">Pratas</span>
+                  </div>
+                  <div className="flex flex-col items-center min-w-[3.5rem]">
+                    <BronzeMedalIcon className="w-7 h-7 mb-1" />
+                    <span className="font-mono text-xl font-bold text-white tabular-nums">
+                      {currentChampion.terceiro}
+                    </span>
+                    <span className="text-[11px] text-orange-400 font-medium">Bronzes</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* MAIORES CAMPEÕES Heading & Leaderboard */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-center gap-2.5 pt-2">
+            <Trophy className="text-strongs-gold" size={20} />
+            <h3 className="font-display text-2xl sm:text-3xl font-bold text-white uppercase tracking-wider">
+              MAIORES CAMPEÕES
+            </h3>
+            <Trophy className="text-strongs-gold" size={20} />
+          </div>
+
+          <div className="space-y-3.5">
+            {copaStrongsRanking.map((participant, index) => {
+              const style = getRankStyle(index);
+              const confName = participant.confederationId
+                ? data.confederations.find((c) => c.id === participant.confederationId)?.name
+                : null;
+              const safeAvatar = sanitizeUrl(participant.avatarUrl);
+
+              return (
+                <div
+                  key={participant.id}
+                  className={`p-4 md:p-5 rounded-xl flex flex-col md:flex-row items-center justify-between transition-colors gap-4 md:gap-6 ${style.wrapper}`}
+                >
+                  <div className="flex flex-col md:flex-row items-center gap-3 md:gap-5 w-full md:w-auto flex-1 min-w-0">
+                    <div className="relative shrink-0">
+                      {safeAvatar ? (
+                        <img
+                          src={safeAvatar}
+                          alt={participant.name}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="w-24 h-24 md:w-28 md:h-28 object-cover rounded-full bg-strongs-darker border-2 border-white/20"
+                        />
+                      ) : (
+                        <div className="w-24 h-24 md:w-28 md:h-28 rounded-full bg-strongs-darker flex items-center justify-center text-slate-500 border-2 border-white/15">
+                          <Star size={32} />
+                        </div>
+                      )}
+                      <div
+                        className={`absolute -bottom-1 -right-1 w-9 h-9 md:w-10 md:h-10 flex items-center justify-center font-mono text-sm md:text-base font-bold rounded-full border-2 border-strongs-darker ${style.badge}`}
+                      >
+                        {style.icon || `#${index + 1}`}
+                      </div>
+                    </div>
+
+                    <div className="flex-1 min-w-0 text-center md:text-left">
+                      <h4 className="font-display font-bold text-white truncate leading-tight text-2xl md:text-3xl">
+                        {participant.name}
+                      </h4>
+                      {confName && (
+                        <p className="text-slate-400 text-sm font-semibold uppercase tracking-wider mt-1 truncate">
+                          {confName}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-center justify-between w-full md:w-auto gap-4 md:gap-7 bg-strongs-darker/70 md:bg-transparent p-3 md:p-0 rounded-xl">
+                    <div className="flex gap-5 bg-strongs-darker/80 px-4 py-2.5 rounded-xl border border-white/[0.06]">
+                      <div className="flex flex-col items-center min-w-[2.75rem]" title="Campeão (+20)">
+                        <GoldTrophyIcon className="w-6 h-6 mb-0.5" />
+                        <span className="font-mono text-sm font-bold text-white tabular-nums">
+                          {participant.campeao}
+                        </span>
+                      </div>
+                      <div className="flex flex-col items-center min-w-[2.75rem]" title="Vice-Campeão (+10)">
+                        <SilverTrophyIcon className="w-6 h-6 mb-0.5" />
+                        <span className="font-mono text-sm font-bold text-white tabular-nums">
+                          {participant.vice}
+                        </span>
+                      </div>
+                      <div className="flex flex-col items-center min-w-[2.75rem]" title="Terceiro Lugar (+5)">
+                        <BronzeMedalIcon className="w-6 h-6 mb-0.5" />
+                        <span className="font-mono text-sm font-bold text-white tabular-nums">
+                          {participant.terceiro}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="text-center sm:text-right shrink-0 min-w-[5rem]">
+                      <span
+                        className={`block font-mono font-bold tabular-nums leading-none ${style.text} ${
+                          index === 0 ? 'text-3xl md:text-4xl' : 'text-2xl md:text-3xl'
+                        }`}
+                      >
+                        {participant.points}
+                      </span>
+                      <span className="text-[11px] text-slate-500 font-medium">Pontos</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {copaStrongsRanking.length === 0 && (
+              <p className="text-center text-slate-500 py-10 text-sm">
+                Nenhum participante encontrado na Copa Strongs.
+              </p>
+            )}
+          </div>
+        </section>
+      </div>
+    );
+  };
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="text-center mb-6 md:mb-8">
-        <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-2 uppercase tracking-widest">
-          Rankings <span className="text-strongs-gold">Strongs</span>
-        </h2>
-        <div className="w-24 h-1 bg-strongs-gold mx-auto rounded-full"></div>
-      </div>
+    <div className="max-w-4xl mx-auto space-y-6 animate-fadeIn">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-white/[0.08]">
+        <div>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight leading-none">
+            Rankings <span className="text-strongs-gold">Strongs</span>
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Histórico competitivo no Top 100 Global e classificação oficial da Copa Strongs.
+          </p>
+        </div>
 
-      <div className="mb-6 flex justify-center">
-        <div className="flex flex-wrap justify-center bg-gray-900 p-1 rounded-lg border border-gray-700 gap-1">
+        <div className="inline-flex bg-strongs-surface border border-white/10 rounded-xl p-1 w-full sm:w-auto">
           <button
-            onClick={() => setActiveTab('TOP100')}
-            className={`px-3 md:px-6 py-2 rounded-md text-xs md:text-sm font-bold uppercase transition-all flex-grow md:flex-grow-0 ${activeTab === 'TOP100' ? 'bg-strongs-gold text-strongs-darker shadow' : 'text-gray-400 hover:text-white'}`}
+            type="button"
+            onClick={() => handleTabSwitch('TOP100')}
+            className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+              activeTab === 'TOP100'
+                ? 'bg-strongs-gold text-strongs-darker'
+                : 'text-slate-400 hover:text-white'
+            }`}
           >
             Ranking Global
           </button>
           <button
-            onClick={() => setActiveTab('COPA_STRONGS')}
-            className={`px-3 md:px-6 py-2 rounded-md text-xs md:text-sm font-bold uppercase transition-all flex-grow md:flex-grow-0 ${activeTab === 'COPA_STRONGS' ? 'bg-strongs-gold text-strongs-darker shadow' : 'text-gray-400 hover:text-white'}`}
+            type="button"
+            onClick={() => handleTabSwitch('COPA_STRONGS')}
+            className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+              activeTab === 'COPA_STRONGS'
+                ? 'bg-strongs-gold text-strongs-darker'
+                : 'text-slate-400 hover:text-white'
+            }`}
           >
             Copa Strongs
           </button>
         </div>
       </div>
 
-      <div className="bg-strongs-dark/80 backdrop-blur-md border border-gray-800 p-4 md:p-6 rounded-xl shadow-2xl">
+      <div>
         {activeTab === 'TOP100' && <RenderTop100Ranking />}
         {activeTab === 'COPA_STRONGS' && <RenderCopaStrongsRanking />}
       </div>

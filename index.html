@@ -1,234 +1,41 @@
-
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="https://i.imgur.com/zAy9Smg.png" />
-    <title>Strongs Brazil</title>
-    
+    <title>STRONGS BRAZIL - Comunidade Oficial</title>
+
     <!-- SEO & Canonical -->
-    <meta name="description" content="Acompanhe rankings, gerencie sua confederação e faça parte da história da Strongs Brazil." />
-    <meta name="keywords" content="Top Eleven Brasil, Strongs Brazil, Strongs Brasil, Strongs BR, Top Eleven, Comunidade Top Eleven, Torneios Top Eleven, PLANILHA DE TREINO TOP ELEVEN, TOP ELEVEN 2026, TOP ELEVEN 2027, TOP ELEVEN 2028, SIMULADOR TOP ELEVEN" />
+    <meta name="description" content="A gaming community portal with news, rankings, and team management." />
+    <meta name="keywords" content="Top Eleven Brasil, Strongs Brazil, Strongs Brasil, Strongs BR, Top Eleven, Comunidade Top Eleven, Torneios Top Eleven, PLANILHA DE TREINO TOP ELEVEN, SIMULADOR TOP ELEVEN" />
     <link rel="canonical" href="https://strongsbrazil.com/" />
-    
-    <!-- Open Graph / Social Media Meta Tags -->
-    <meta property="og:title" content="Strongs Brazil" />
-    <meta property="og:description" content="Acompanhe rankings, gerencie sua confederação e faça parte da história da Strongs Brazil." />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="STRONGS BRAZIL - Comunidade Oficial" />
+    <meta property="og:description" content="A gaming community portal with news, rankings, and team management." />
     <meta property="og:url" content="https://strongsbrazil.com/" />
     <meta property="og:image" content="https://i.imgur.com/zAy9Smg.png" />
     <meta property="og:image:secure_url" content="https://i.imgur.com/zAy9Smg.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1024" />
-    <meta property="og:image:height" content="1024" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Strongs Brazil" />
-    
+
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://strongsbrazil.com/" />
-    <meta name="twitter:title" content="Strongs Brazil" />
-    <meta name="twitter:description" content="Acompanhe rankings, gerencie sua confederação e faça parte da história da Strongs Brazil." />
+    <meta name="twitter:title" content="STRONGS BRAZIL - Comunidade Oficial" />
+    <meta name="twitter:description" content="A gaming community portal with news, rankings, and team management." />
     <meta name="twitter:image" content="https://i.imgur.com/zAy9Smg.png" />
 
-    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/react-quill@1.3.3/dist/quill.snow.css" />
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              strongs: {
-                gold: '#FFD700',
-                dark: '#051821',
-                darker: '#020f14',
-                green: '#004d40',
-                accent: '#E6C200'
-              }
-            },
-            fontFamily: {
-              display: ['Teko', 'sans-serif'],
-              body: ['Roboto', 'sans-serif'],
-            },
-            animation: {
-              scroll: 'scroll 40s linear infinite',
-              'glow-supreme': 'glow-supreme 2s ease-in-out infinite',
-              'glow-diamond': 'glow-diamond 3s ease-in-out infinite',
-              'pulse-gold': 'pulse-gold 2s infinite',
-              'fadeIn': 'fadeIn 0.3s ease-out forwards',
-            },
-            keyframes: {
-              fadeIn: {
-                '0%': { opacity: '0', transform: 'translateY(10px)' },
-                '100%': { opacity: '1', transform: 'translateY(0)' },
-              },
-              scroll: {
-                '0%': { transform: 'translateX(0)' },
-                '100%': { transform: 'translateX(-50%)' },
-              },
-              'glow-supreme': {
-                '0%, 100%': { boxShadow: '0 0 5px 1px rgba(168, 85, 247, 0.5), 0 0 10px 2px rgba(88, 28, 135, 0.3)' },
-                '50%': { boxShadow: '0 0 25px 6px rgba(168, 85, 247, 1), 0 0 40px 10px rgba(147, 51, 234, 0.7)' },
-              },
-              'glow-diamond': {
-                '0%, 100%': { boxShadow: '0 0 3px 0px rgba(34, 211, 238, 0.2)' },
-                '50%': { boxShadow: '0 0 12px 3px rgba(34, 211, 238, 0.6)' },
-              },
-              'pulse-gold': {
-                '0%, 100%': { boxShadow: '0 0 5px 0px rgba(255, 215, 0, 0.3) inset' },
-                '50%': { boxShadow: '0 0 15px 2px rgba(255, 215, 0, 0.6) inset' },
-              }
-            }
-          }
-        }
-      }
-    </script>
-    <style>
-      body {
-        background-color: #020f14;
-        background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://i.imgur.com/nArNLdF.png');
-        background-size: cover;
-        background-position: center;
-        background-attachment: fixed;
-        color: #e5e7eb;
-      }
-      /* Custom Scrollbar */
-      ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px; /* Added height for horizontal scroll */
-      }
-      ::-webkit-scrollbar-track {
-        background: #020f14;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #004d40;
-        border-radius: 4px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #FFD700;
-      }
-
-      /* Utility to hide scrollbar explicitly */
-      .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-      }
-      .scrollbar-hide {
-          -ms-overflow-style: none; /* IE and Edge */
-          scrollbar-width: none; /* Firefox */
-      }
-
-      .custom-scrollbar::-webkit-scrollbar-track {
-        background: rgba(0,0,0,0.2);
-      }
-      .custom-scrollbar::-webkit-scrollbar-thumb {
-        background: #334155;
-        border-radius: 4px;
-      }
-
-      /* Rank Effects for History */
-      .rank-effect-1 {
-        background: linear-gradient(90deg, rgba(255, 215, 0, 0.15) 0%, rgba(0,0,0,0) 100%);
-        border-left: 4px solid #FFD700;
-      }
-      .rank-effect-2 {
-        background: linear-gradient(90deg, rgba(192, 192, 192, 0.15) 0%, rgba(0,0,0,0) 100%);
-        border-left: 4px solid #C0C0C0;
-      }
-      .rank-effect-3 {
-        background: linear-gradient(90deg, rgba(205, 127, 50, 0.15) 0%, rgba(0,0,0,0) 100%);
-        border-left: 4px solid #CD7F32;
-      }
-      .rank-effect-10 {
-        background: linear-gradient(90deg, rgba(59, 130, 246, 0.1) 0%, rgba(0,0,0,0) 100%);
-        border-left: 2px solid #3b82f6;
-      }
-
-      /* Quill Editor Dark Mode Overrides & Layout Fixes */
-      .quill {
-        background-color: #111827;
-        border-radius: 0.5rem;
-        display: flex;
-        flex-direction: column;
-      }
-
-      .ql-toolbar.ql-snow {
-        border-color: #4b5563 !important; /* gray-600 */
-        background-color: #1f2937; /* gray-800 */
-        border-top-left-radius: 0.5rem;
-        border-top-right-radius: 0.5rem;
-        flex-wrap: wrap; /* Prevent toolbar from breaking width on mobile */
-      }
-      
-      .ql-container.ql-snow {
-        border-color: #4b5563 !important;
-        background-color: #111827; /* gray-900 */
-        color: #d1d5db; /* gray-300 */
-        font-family: 'Roboto', sans-serif;
-        border-bottom-left-radius: 0.5rem;
-        border-bottom-right-radius: 0.5rem;
-        height: 300px; /* Fixed height for the container */
-        max-width: 100%; /* Prevent horizontal overflow */
-      }
-
-      .ql-editor {
-        font-size: 1rem;
-        line-height: 1.6;
-        height: 100%;
-        overflow-y: auto; /* Enable scroll inside editor */
-        overflow-x: hidden;
-      }
-      
-      /* Placeholder color */
-      .ql-editor.ql-blank::before {
-        color: #6b7280; /* gray-500 */
-        font-style: italic;
-      }
-
-      /* Toolbar Icons Colors */
-      .ql-snow .ql-stroke {
-        stroke: #9ca3af !important; /* gray-400 */
-      }
-      .ql-snow .ql-fill {
-        fill: #9ca3af !important;
-      }
-      .ql-snow .ql-picker {
-        color: #9ca3af !important;
-      }
-      .ql-snow .ql-picker-options {
-        background-color: #1f2937 !important;
-        border-color: #4b5563 !important;
-        z-index: 50; /* Ensure dropdowns appear above other elements */
-      }
-      /* Hover effects */
-      .ql-snow .ql-picker:hover .ql-picker-label {
-        color: #FFD700 !important;
-      }
-      .ql-snow .ql-picker:hover .ql-stroke {
-        stroke: #FFD700 !important;
-      }
-    </style>
-    <script type="importmap">
-{
-  "imports": {
-    "react": "https://esm.sh/react@18.2.0",
-    "react-dom/": "https://esm.sh/react-dom@18.2.0/",
-    "react/": "https://esm.sh/react@18.2.0/",
-    "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
-    "react-dom": "https://esm.sh/react-dom@18.2.0",
-    "lucide-react": "https://esm.sh/lucide-react@0.263.1",
-    "vite": "https://esm.sh/vite@4.4.5",
-    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@4.0.0",
-    "react-quill": "https://esm.sh/react-quill-new@3.3.3?external=react,react-dom",
-    "react-quill-new": "https://esm.sh/react-quill-new@3.3.3?external=react,react-dom",
-    "react-helmet-async": "https://esm.sh/react-helmet-async@2.0.5?external=react,react-dom",
-    "firebase/": "https://esm.sh/firebase@^12.9.0/"
-  }
-}
-</script>
-<script type="module" src="/index.tsx"></script>
-</head>
-  <body>
+    <!-- Optimized Font Loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-strongs-darker text-slate-200 antialiased selection:bg-strongs-gold/25 selection:text-strongs-gold">
     <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
   </body>
 </html>

@@ -1,15 +1,31 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // Isso impede que o Vite copie a pasta "public" (criada pelo Firebase) 
-  // por cima do seu site, o que estava causando a tela de "Welcome"
-  publicDir: false, 
+  publicDir: false,
+  server: {
+    hmr: false,
+  },
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'react/jsx-runtime',
+      'react/jsx-dev-runtime',
+      'react-helmet-async',
+      'lucide-react',
+      'firebase/app',
+      'firebase/auth',
+      'firebase/database',
+      'dompurify',
+      'recharts',
+      'react-quill-new',
+    ],
+  },
   build: {
     outDir: 'dist',
-    emptyOutDir: true
-  }
-})
+    emptyOutDir: true,
+  },
+});
