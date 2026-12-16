@@ -35,7 +35,7 @@ if (isConfigured) {
     app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     db = getDatabase(app, firebaseConfig.databaseURL);
     auth = getAuth(app);
-    auth.languageCode = 'pt';
+    auth.languageCode = 'pt-BR';
 
     googleProvider = new GoogleAuthProvider();
     googleProvider.addScope('email');

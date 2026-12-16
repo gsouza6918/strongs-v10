@@ -4,9 +4,14 @@ import {
   signInWithPopup,
   sendEmailVerification,
   sendPasswordResetEmail,
+  applyActionCode,
+  checkActionCode,
+  verifyPasswordResetCode,
+  confirmPasswordReset,
   updateProfile,
   signOut,
   reload,
+  ActionCodeSettings,
   User as FirebaseUser,
 } from 'firebase/auth';
 import { auth, googleProvider, applyAuthPersistence } from './firebase';
@@ -58,6 +63,14 @@ export const translateAuthError = (error: any): AuthErrorInfo => {
       return {
         message: 'Já existe uma conta com este e-mail usando outro método de acesso.',
       };
+    case 'auth/expired-action-code':
+      return {
+        message: 'Este link expirou. Solicite um novo e-mail na tela de login.',
+      };
+    case 'auth/invalid-action-code':
+      return {
+        message: 'Este link é inválido ou já foi utilizado anteriormente.',
+      };
     case 'auth/operation-not-allowed':
       return {
         message:
@@ -80,6 +93,34 @@ export const translateAuthError = (error: any): AuthErrorInfo => {
   }
 };
 
+const getContinueActionSettings = (): ActionCodeSettings => {
+  const origin =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://strongsbrazil.com';
+  return {
+    url: `${origin}/login`,
+    handleCodeInApp: false,
+  };
+};
+
+const sendVerificationSafely = async (user: FirebaseUser): Promise<void> => {
+  try {
+    await sendEmailVerification(user, getContinueActionSettings());
+  } catch (err: any) {
+    const code = err?.code || '';
+    if (
+      code === 'auth/unauthorized-continue-uri' ||
+      code === 'auth/invalid-continue-uri' ||
+      code === 'auth/missing-continue-uri'
+    ) {
+      await sendEmailVerification(user);
+      return;
+    }
+    throw err;
+  }
+};
+
 export const registerWithEmail = async (
   name: string,
   email: string,
@@ -96,7 +137,7 @@ export const registerWithEmail = async (
   if (cleanName) {
     await updateProfile(credential.user, { displayName: cleanName });
   }
-  await sendEmailVerification(credential.user);
+  await sendVerificationSafely(credential.user);
   return credential.user;
 };
 
@@ -125,7 +166,7 @@ export const loginWithGoogle = async (): Promise<FirebaseUser> => {
 
 export const resendVerification = async (): Promise<void> => {
   if (!auth?.currentUser) throw new Error('Nenhum usuário conectado para verificar.');
-  await sendEmailVerification(auth.currentUser);
+  await sendVerificationSafely(auth.currentUser);
 };
 
 export const checkEmailVerified = async (): Promise<boolean> => {
@@ -136,7 +177,49 @@ export const checkEmailVerified = async (): Promise<boolean> => {
 
 export const requestPasswordReset = async (email: string): Promise<void> => {
   if (!auth) throw new Error('Serviço de autenticação indisponível.');
-  await sendPasswordResetEmail(auth, email.trim().toLowerCase());
+  const normalized = email.trim().toLowerCase();
+  try {
+    await sendPasswordResetEmail(auth, normalized, getContinueActionSettings());
+  } catch (err: any) {
+    const code = err?.code || '';
+    if (
+      code === 'auth/unauthorized-continue-uri' ||
+      code === 'auth/invalid-continue-uri' ||
+      code === 'auth/missing-continue-uri'
+    ) {
+      await sendPasswordResetEmail(auth, normalized);
+      return;
+    }
+    throw err;
+  }
+};
+
+export const applyEmailActionCode = async (oobCode: string): Promise<void> => {
+  if (!auth) throw new Error('Serviço de autenticação indisponível.');
+  await applyActionCode(auth, oobCode);
+  if (auth.currentUser) {
+    await reload(auth.currentUser);
+  }
+};
+
+export const verifyResetPasswordCode = async (oobCode: string): Promise<string> => {
+  if (!auth) throw new Error('Serviço de autenticação indisponível.');
+  return verifyPasswordResetCode(auth, oobCode);
+};
+
+export const confirmResetPassword = async (
+  oobCode: string,
+  newPassword: string
+): Promise<void> => {
+  if (!auth) throw new Error('Serviço de autenticação indisponível.');
+  await confirmPasswordReset(auth, oobCode, newPassword);
+};
+
+export const applyRecoverEmailCode = async (oobCode: string): Promise<string> => {
+  if (!auth) throw new Error('Serviço de autenticação indisponível.');
+  const info = await checkActionCode(auth, oobCode);
+  await applyActionCode(auth, oobCode);
+  return info.data.email || '';
 };
 
 export const signOutFirebase = async (): Promise<void> => {

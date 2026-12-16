@@ -8,6 +8,8 @@ import { NewsDetailPage } from './components/NewsDetailPage';
 import { ConfederationsPage } from './components/ConfederationsPage';
 import { JoinUsPage } from './components/JoinUsPage';
 import { AuthPage } from './components/AuthPage';
+import { AuthActionPage } from './components/AuthActionPage';
+import { LegalPage } from './components/LegalPage';
 import { Button } from './components/Button';
 import {
   AppData,
@@ -52,6 +54,9 @@ const ROUTES: Record<string, string> = {
   simulador: '/simulador',
   admin: '/painel',
   login: '/login',
+  'auth-action': '/auth/action',
+  privacy: '/privacidade',
+  terms: '/termos',
   'news-detail': '/noticia',
 };
 
@@ -63,6 +68,9 @@ const PAGE_LABELS: Record<string, string> = {
   simulador: 'Simulador',
   admin: 'Painel',
   login: 'Login / Cadastro',
+  'auth-action': 'Verificação de Conta',
+  privacy: 'Política de Privacidade',
+  terms: 'Termos de Uso',
   'news-detail': 'Leitura de Notícia',
 };
 
@@ -121,6 +129,10 @@ const App: React.FC = () => {
 
   const getInitialPage = () => {
     const path = window.location.pathname;
+    const params = new URLSearchParams(window.location.search);
+    if (path === '/auth/action' || (params.get('mode') && params.get('oobCode'))) {
+      return 'auth-action';
+    }
     const entry = Object.entries(ROUTES).find(([, val]) => val === path);
     return entry ? entry[0] : 'home';
   };
@@ -687,6 +699,34 @@ const App: React.FC = () => {
             }
           />
         </Suspense>
+      )}
+
+      {currentPage === 'auth-action' && (
+        <AuthActionPage
+          onEmailVerified={async () => {
+            if (auth?.currentUser && auth.currentUser.emailVerified) {
+              await syncVerifiedFirebaseUser(auth.currentUser);
+            }
+          }}
+          onNavigate={handleNavigate}
+          onLogEvent={(action, severity, details, email) => {
+            logSecurityEvent({
+              action,
+              actorName: email || currentUser?.name || 'Visitante',
+              actorEmail: email || currentUser?.email,
+              severity,
+              details,
+            });
+          }}
+        />
+      )}
+
+      {currentPage === 'privacy' && (
+        <LegalPage type="privacy" onNavigate={handleNavigate} />
+      )}
+
+      {currentPage === 'terms' && (
+        <LegalPage type="terms" onNavigate={handleNavigate} />
       )}
 
       {currentPage === 'login' && (

@@ -541,7 +541,7 @@ export const Layout: React.FC<LayoutProps> = ({
             </span>{' '}
             · © {new Date().getFullYear()} Desordem e Regresso.
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-5">
             <button onClick={() => onNavigate('rankings')} className="hover:text-slate-200 transition-colors">
               Rankings
             </button>
@@ -554,6 +554,26 @@ export const Layout: React.FC<LayoutProps> = ({
             <button onClick={() => onNavigate('recrutamento')} className="hover:text-slate-200 transition-colors">
               Recrutamento
             </button>
+            <a
+              href="/privacidade"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('privacy');
+              }}
+              className="hover:text-slate-200 transition-colors"
+            >
+              Política de Privacidade
+            </a>
+            <a
+              href="/termos"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('terms');
+              }}
+              className="hover:text-slate-200 transition-colors"
+            >
+              Termos de Uso
+            </a>
           </div>
         </div>
       </footer>
