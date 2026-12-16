@@ -10,6 +10,7 @@ import { JoinUsPage } from './components/JoinUsPage';
 import { AuthPage } from './components/AuthPage';
 import { AuthActionPage } from './components/AuthActionPage';
 import { LegalPage } from './components/LegalPage';
+import { GuidesPage } from './components/GuidesPage';
 import { Button } from './components/Button';
 import {
   AppData,
@@ -52,6 +53,8 @@ const ROUTES: Record<string, string> = {
   rankings: '/rankings',
   recrutamento: '/recrutamento',
   simulador: '/simulador',
+  guides: '/guias',
+  'guide-detail': '/guias',
   admin: '/painel',
   login: '/login',
   'auth-action': '/auth/action',
@@ -66,6 +69,8 @@ const PAGE_LABELS: Record<string, string> = {
   rankings: 'Rankings',
   recrutamento: 'Recrutamento',
   simulador: 'Simulador',
+  guides: 'Guias Top Eleven',
+  'guide-detail': 'Leitura de Guia Top Eleven',
   admin: 'Painel',
   login: 'Login / Cadastro',
   'auth-action': 'Verificação de Conta',
@@ -127,17 +132,26 @@ const App: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const getInitialPage = () => {
-    const path = window.location.pathname;
+  const resolveRouteFromPath = (path: string) => {
     const params = new URLSearchParams(window.location.search);
     if (path === '/auth/action' || (params.get('mode') && params.get('oobCode'))) {
-      return 'auth-action';
+      return { page: 'auth-action', guideSlug: null };
     }
-    const entry = Object.entries(ROUTES).find(([, val]) => val === path);
-    return entry ? entry[0] : 'home';
+    if (path.startsWith('/guias/') && path.length > '/guias/'.length) {
+      const slug = decodeURIComponent(path.slice('/guias/'.length).replace(/\/+$/, ''));
+      return { page: 'guide-detail', guideSlug: slug || null };
+    }
+    if (path === '/guias' || path === '/guias/') {
+      return { page: 'guides', guideSlug: null };
+    }
+    const entry = Object.entries(ROUTES).find(([key, val]) => key !== 'guide-detail' && val === path);
+    return { page: entry ? entry[0] : 'home', guideSlug: null };
   };
 
-  const [currentPage, setCurrentPage] = useState<string>(getInitialPage);
+  const initialRoute = resolveRouteFromPath(window.location.pathname);
+
+  const [currentPage, setCurrentPage] = useState<string>(initialRoute.page);
+  const [selectedGuideSlug, setSelectedGuideSlug] = useState<string | null>(initialRoute.guideSlug);
   const [selectedNews, setSelectedNews] = useState<string | null>(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('id');
@@ -174,8 +188,14 @@ const App: React.FC = () => {
     if (page === 'news-detail' && param) {
       url += `?id=${encodeURIComponent(param)}`;
       setSelectedNews(param);
-    } else if (page !== 'news-detail') {
+      setSelectedGuideSlug(null);
+    } else if (page === 'guide-detail' && param) {
+      url = `/guias/${encodeURIComponent(param)}`;
+      setSelectedGuideSlug(param);
       setSelectedNews(null);
+    } else {
+      setSelectedNews(null);
+      setSelectedGuideSlug(null);
     }
 
     try {
@@ -190,14 +210,15 @@ const App: React.FC = () => {
   // Browser back/forward listener
   useEffect(() => {
     const onPopState = () => {
-      const path = window.location.pathname;
-      const entry = Object.entries(ROUTES).find(([, val]) => val === path);
-      const newPage = entry ? entry[0] : 'home';
-      setCurrentPage(newPage);
+      const resolved = resolveRouteFromPath(window.location.pathname);
+      setCurrentPage(resolved.page);
+      setSelectedGuideSlug(resolved.guideSlug);
 
-      if (newPage === 'news-detail') {
+      if (resolved.page === 'news-detail') {
         const params = new URLSearchParams(window.location.search);
         setSelectedNews(params.get('id'));
+      } else {
+        setSelectedNews(null);
       }
     };
 
@@ -718,6 +739,22 @@ const App: React.FC = () => {
               details,
             });
           }}
+        />
+      )}
+
+      {(currentPage === 'guides' || currentPage === 'guide-detail') && (
+        <GuidesPage
+          selectedSlug={currentPage === 'guide-detail' ? selectedGuideSlug : null}
+          onNavigate={handleNavigate}
+          onTrackGuideRead={(guideTitle, slug) =>
+            trackEvent({
+              type: 'NEWS_READ',
+              page: 'Guias Top Eleven',
+              label: `Leu guia: ${guideTitle}`,
+              metadata: { slug },
+              user: currentUser,
+            })
+          }
         />
       )}
 

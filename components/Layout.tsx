@@ -101,6 +101,7 @@ export const Layout: React.FC<LayoutProps> = ({
     { page: 'confederations', label: 'Confederações' },
     { page: 'rankings', label: 'Rankings' },
     { page: 'simulador', label: 'Simulador' },
+    { page: 'guides', label: 'Guias' },
     { page: 'recrutamento', label: 'Recrutamento' },
   ];
 
@@ -139,9 +140,11 @@ export const Layout: React.FC<LayoutProps> = ({
           </button>
 
           {/* Zone 2: Clean Single-Line Text Links */}
-          <nav className="hidden md:flex items-center gap-6" aria-label="Navegação principal">
+          <nav className="hidden md:flex items-center gap-5" aria-label="Navegação principal">
             {navLinks.map((item) => {
-              const active = currentPage === item.page;
+              const active =
+                currentPage === item.page ||
+                (item.page === 'guides' && currentPage === 'guide-detail');
               return (
                 <button
                   key={item.page}
@@ -551,6 +554,16 @@ export const Layout: React.FC<LayoutProps> = ({
             <button onClick={() => onNavigate('simulador')} className="hover:text-slate-200 transition-colors">
               Simulador
             </button>
+            <a
+              href="/guias"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('guides');
+              }}
+              className="hover:text-slate-200 transition-colors"
+            >
+              Guias Top Eleven
+            </a>
             <button onClick={() => onNavigate('recrutamento')} className="hover:text-slate-200 transition-colors">
               Recrutamento
             </button>

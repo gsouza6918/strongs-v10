@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Dumbbell, Users, Maximize2, Minimize2 } from 'lucide-react';
 import { TrainingSimulator } from './TrainingSimulator';
 import { TeamSimulator } from './TeamSimulator';
@@ -113,6 +114,18 @@ export const SimulatorPage: React.FC<SimulatorPageProps> = ({
           : 'space-y-6 animate-fadeIn'
       }
     >
+      <Helmet>
+        <title>Simulador de Treinos Top Eleven Grátis (Planilha) | Strongs Brazil</title>
+        <meta
+          name="description"
+          content="Simule treinos do Top Eleven gratuitamente: calcule atributos brancos e cinzas, dedução de Tier, regra dos 180%, eficiência de exercícios e salve seu elenco."
+        />
+        <meta
+          name="keywords"
+          content="simulador de treinos top eleven, planilha de treino top eleven, simulador top eleven gratis, calcular treino top eleven, atributos brancos e cinzas top eleven, regra dos 180 top eleven, jogadores mutantes top eleven"
+        />
+        <link rel="canonical" href="https://strongsbrazil.com/simulador" />
+      </Helmet>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-white/[0.08]">
         <div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight leading-none">

@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronRight, Lock, Search } from 'lucide-react';
+import { BookOpen, ChevronRight, Lock, Search } from 'lucide-react';
 import { AppData, User } from '../types';
 import { Button } from './Button';
 import { sanitizeUrl } from '../utils/security';
 import { DEFAULT_NEWS_COVER } from '../services/storage';
+import { TOP_ELEVEN_GUIDES } from '../data/seoGuides';
 import heroStadiumImg from '../src/assets/images/hero_stadium_elite_1797375940187.jpg';
 
 interface HomePageProps {
@@ -165,6 +166,67 @@ export const HomePage: React.FC<HomePageProps> = ({ data, currentUser, onNavigat
             )}
           </div>
         )}
+      </section>
+
+      {/* Evergreen Top Eleven SEO Guides Section */}
+      <section className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-white/[0.08]">
+          <div>
+            <div className="text-xs font-semibold text-strongs-gold flex items-center gap-1.5 mb-1">
+              <BookOpen size={13} />
+              <span>Biblioteca Top Eleven Brasil</span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight leading-none">
+              Guias Oficiais de Top Eleven
+            </h2>
+            <p className="text-sm text-slate-400 mt-1">
+              Aprenda a usar o Simulador de Treinos, atributos brancos e cinzas, regra dos 180%,
+              fast trainers e táticas de confederação.
+            </p>
+          </div>
+
+          <a
+            href="/guias"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('guides');
+            }}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-strongs-gold hover:text-yellow-300 transition-colors whitespace-nowrap shrink-0"
+          >
+            Ver todos os {TOP_ELEVEN_GUIDES.length} guias <ChevronRight size={16} />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {TOP_ELEVEN_GUIDES.filter((g) => g.featured).map((guide) => (
+            <a
+              key={guide.slug}
+              href={`/guias/${guide.slug}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('guide-detail', guide.slug);
+              }}
+              className="bg-strongs-surface border border-white/[0.08] hover:border-strongs-gold/50 rounded-xl p-5 flex flex-col transition-colors group"
+            >
+              <div className="flex items-center gap-2 text-xs text-slate-400 mb-1.5">
+                <span className="text-strongs-gold font-medium">{guide.category}</span>
+                <span aria-hidden="true">·</span>
+                <span>{guide.readTime}</span>
+              </div>
+              <h3 className="font-display text-2xl font-bold text-white leading-snug group-hover:text-strongs-gold transition-colors">
+                {guide.shortTitle}
+              </h3>
+              <p className="text-sm text-slate-400 mt-2 leading-relaxed">{guide.excerpt}</p>
+              <div className="mt-auto pt-4 inline-flex items-center gap-1 text-xs font-semibold text-strongs-gold">
+                <span>Ler guia completo</span>
+                <ChevronRight
+                  size={14}
+                  className="group-hover:translate-x-0.5 transition-transform"
+                />
+              </div>
+            </a>
+          ))}
+        </div>
       </section>
     </div>
   );
