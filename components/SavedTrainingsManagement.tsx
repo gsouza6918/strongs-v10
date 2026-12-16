@@ -92,7 +92,7 @@ export const SavedTrainingsManagement: React.FC<SavedTrainingsManagementProps> =
                   <h4 className="text-base font-semibold text-white truncate">{training.name}</h4>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1">
                     <span className="inline-flex items-center gap-1 text-strongs-gold font-medium">
-                      <Target size={12} /> {training.positions.join(', ')}
+                      <Target size={12} /> {(training.positions || []).length > 0 ? training.positions.join(', ') : 'Sem posição'}
                     </span>
                     {training.tier && training.tier !== 'NONE' && (
                       <>
@@ -110,24 +110,26 @@ export const SavedTrainingsManagement: React.FC<SavedTrainingsManagementProps> =
                     )}
                     <span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">
-                      {training.drillSteps.length} etapas
+                      {(training.drillSteps || []).length} etapas
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>{new Date(training.createdAt).toLocaleDateString('pt-BR')}</span>
                   </div>
 
-                  <div className="mt-2.5 pl-3 border-l border-white/10 space-y-0.5">
-                    {training.drillSteps.slice(0, 3).map((step, idx) => (
-                      <div key={idx} className="text-xs text-slate-400">
-                        <span className="text-white font-mono">{step.count}x</span> {step.drillName}
-                      </div>
-                    ))}
-                    {training.drillSteps.length > 3 && (
-                      <div className="text-xs text-slate-500">
-                        + {training.drillSteps.length - 3} etapas adicionais
-                      </div>
-                    )}
-                  </div>
+                  {(training.drillSteps || []).length > 0 && (
+                    <div className="mt-2.5 pl-3 border-l border-white/10 space-y-0.5">
+                      {(training.drillSteps || []).slice(0, 3).map((step, idx) => (
+                        <div key={idx} className="text-xs text-slate-400">
+                          <span className="text-white font-mono">{step.count}x</span> {step.drillName}
+                        </div>
+                      ))}
+                      {(training.drillSteps || []).length > 3 && (
+                        <div className="text-xs text-slate-500">
+                          + {(training.drillSteps || []).length - 3} etapas adicionais
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2 w-full md:w-auto shrink-0">

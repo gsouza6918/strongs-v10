@@ -138,8 +138,9 @@ export const AuthActionPage: React.FC<AuthActionPageProps> = ({
       <div className="w-full max-w-md bg-slate-900/85 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
         <div className="flex items-center justify-center gap-3 mb-6">
           <img
-            src="https://i.imgur.com/1s9v0f3.png"
+            src="https://i.imgur.com/w4Yb9ZC.png"
             alt="Strongs Brazil"
+            referrerPolicy="no-referrer"
             className="w-11 h-11 object-contain"
           />
           <div>
